@@ -1,0 +1,616 @@
+@import "tailwindcss";
+
+@variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #fbfbfc;
+  --foreground: #1c1c1e;
+  --muted: #6e6e73;
+  --accent: #000000;
+  --border: #e5e5ea;
+  --card-bg: #ffffff;
+  --card-border: #f2f2f7;
+  --skeleton: #e8e8ec;
+  
+  --font-serif: "Noto Serif Georgian", Georgia, serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --background: #0d0d0e;
+    --foreground: #f5f5f7;
+    --muted: #8e8e93;
+    --accent: #ffffff;
+    --border: #2c2c2e;
+    --card-bg: #1c1c1e;
+    --card-border: #2c2c2e;
+    --skeleton: #242426;
+  }
+}
+
+.dark {
+  --background: #0d0d0e;
+  --foreground: #f5f5f7;
+  --muted: #8e8e93;
+  --accent: #ffffff;
+  --border: #2c2c2e;
+  --card-bg: #1c1c1e;
+  --card-border: #2c2c2e;
+  --skeleton: #242426;
+}
+
+.light {
+  --background: #fbfbfc;
+  --foreground: #1c1c1e;
+  --muted: #6e6e73;
+  --accent: #000000;
+  --border: #e5e5ea;
+  --card-bg: #ffffff;
+  --card-border: #f2f2f7;
+  --skeleton: #e8e8ec;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html[data-article-scroll-freeze="true"],
+html[data-article-scroll-freeze="true"] body {
+  overscroll-behavior: none;
+}
+
+/* Custom Scroll Snap classes */
+.snap-y-container {
+  scroll-snap-type: y mandatory;
+  overflow-y: scroll;
+  height: 100vh;
+  height: 100dvh; /* dynamic viewport height */
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; /* Hide scrollbar for clean reading */
+  overscroll-behavior-y: contain;
+}
+
+.snap-y-container::-webkit-scrollbar {
+  display: none; /* Hide scrollbar Safari/Chrome */
+}
+
+html[data-article-scroll-freeze="true"] .snap-y-container {
+  overflow-y: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+.snap-card {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  height: 100vh;
+  height: 100dvh;
+  display: block;
+  position: relative;
+  overflow: hidden;
+  content-visibility: auto;
+  contain-intrinsic-size: 100dvh;
+  
+  /* Mobile padding with safe-area support */
+  padding-top: calc(4.5rem + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(2.5rem + env(safe-area-inset-bottom, 0px));
+  padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
+  padding-right: calc(1.5rem + env(safe-area-inset-right, 0px));
+}
+
+.feed-card-link {
+  transition: opacity 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.feed-card-link:active {
+  opacity: 0.965;
+}
+
+.feed-card-content {
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(0.9rem, 2.3vh, 1.5rem);
+  overflow: hidden;
+}
+
+.feed-media {
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+.feed-card-content[data-media="both"] .feed-media {
+  height: clamp(6.5rem, 17dvh, 10rem);
+}
+
+.feed-card-content[data-media="image"] .feed-media {
+  height: clamp(8.5rem, 24dvh, 14rem);
+}
+
+.feed-card-content[data-media="video"] .feed-media {
+  height: clamp(6.5rem, 18dvh, 10rem);
+}
+
+.feed-preview {
+  --preview-lines: 16;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  color: var(--foreground);
+  opacity: 0.88;
+  font-size: clamp(1rem, 1vw + 0.75rem, 1.2rem);
+  line-height: 1.625;
+  max-height: calc(var(--preview-lines) * 1.625em);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 2.5rem), transparent);
+}
+
+.article-continuous-text {
+  white-space: pre-line;
+}
+
+.feed-preview .article-continuous-text {
+  display: block;
+  overflow: visible;
+}
+
+.feed-preview[data-media="both"] {
+  --preview-lines: 4;
+}
+
+.feed-preview[data-media="image"],
+.feed-preview[data-media="video"] {
+  --preview-lines: 7;
+}
+
+.feed-preview[data-media="textOnly"] {
+  --preview-lines: 16;
+}
+
+.feed-read-more {
+  flex: 0 0 auto;
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding-block: 0.25rem;
+  color: var(--foreground);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  opacity: 0.56;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.feed-card-link:is(:hover, :focus-visible) .feed-read-more {
+  opacity: 0.82;
+  transform: translateX(2px);
+}
+
+.feed-loader {
+  height: 1px;
+  position: relative;
+  color: var(--muted);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.625rem;
+  text-align: center;
+}
+
+.feed-loader span {
+  position: absolute;
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+@media (min-width: 640px) {
+  .snap-card {
+    padding-top: calc(5rem + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(3rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(3rem + env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Premium Typography classes */
+.editorial-text {
+  font-family: var(--font-serif);
+  line-height: 1.625;
+}
+
+.clamp-title {
+  font-size: clamp(1.75rem, 4vw + 1rem, 2.75rem);
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+.clamp-body {
+  font-size: clamp(1rem, 1vw + 0.75rem, 1.2rem);
+  line-height: 1.65;
+}
+
+.text-max-width {
+  max-width: 68ch; /* Highly readable max width */
+}
+
+/* Smooth fade out overlay for text preview */
+.fade-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: min(7rem, 45%);
+  background: linear-gradient(to bottom, transparent, var(--background));
+  opacity: 1;
+  pointer-events: none;
+  transition: opacity 360ms ease;
+}
+
+@media (max-height: 700px) {
+  .snap-card {
+    padding-top: calc(4rem + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .feed-preview[data-media="both"] {
+    --preview-lines: 3;
+  }
+
+  .feed-preview[data-media="image"],
+  .feed-preview[data-media="video"] {
+    --preview-lines: 5;
+  }
+
+  .feed-preview[data-media="textOnly"] {
+    --preview-lines: 11;
+  }
+}
+
+.dark .fade-overlay {
+  background: linear-gradient(to bottom, transparent, var(--background));
+}
+
+/* Custom transitions */
+.transition-aesthetic {
+  transition:
+    color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The intercepted reader keeps the feed mounted underneath it. Its content
+   begins at the tapped card's measured position, so the same lines stay put. */
+.article-reader {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.article-reader-page {
+  min-height: 100dvh;
+}
+
+.article-reader-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  min-height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  background-color: var(--background);
+}
+
+@supports not (view-transition-name: none) {
+  .article-reader-overlay {
+    animation: articleSurfaceEnter 180ms ease-out both;
+  }
+}
+
+.article-reader-overlay::-webkit-scrollbar {
+  display: none;
+}
+
+.article-reader-overlay[data-scroll-frozen="true"] {
+  overflow: hidden;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+.article-reading-content {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 2.5vh, 1.75rem);
+  width: min(calc(100% - 3rem), 65ch);
+  margin-inline: auto;
+  padding-top: calc(6rem + env(safe-area-inset-top, 0px));
+  padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+}
+
+.article-reader-overlay .article-reading-content {
+  width: min(calc(100% - 3rem), 65ch);
+  margin-inline: auto;
+  padding-top: calc(6rem + env(safe-area-inset-top, 0px));
+}
+
+@media (min-width: 640px) {
+  .article-reading-content {
+    width: min(65ch, 100% - 6rem);
+  }
+  .article-reader-overlay .article-reading-content {
+    margin-inline: auto !important;
+    width: min(65ch, 100% - 6rem) !important;
+  }
+}
+
+.article-reading-media {
+  flex: 0 0 auto;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 480px;
+}
+
+/* Minimalist, clean copy container with no collapse/expand logic */
+.article-continuous-text {
+  display: block;
+  font-family: Georgia, Cambria, "Times New Roman", Times, serif;
+  font-size: clamp(1.05rem, 3.8vw, 1.22rem);
+  line-height: 1.85;
+  color: var(--foreground);
+  opacity: 0.95;
+}
+
+.article-continuous-text p {
+  margin: 0;
+  margin-bottom: 1.75rem;
+}
+
+.article-reading-extras {
+  padding-top: 0.5rem;
+  content-visibility: auto;
+  contain-intrinsic-size: 24rem;
+}
+
+.article-floating-controls {
+  position: fixed;
+  z-index: 90;
+  top: calc(1.5rem + env(safe-area-inset-top, 0px));
+  left: calc(1.5rem + env(safe-area-inset-left, 0px));
+  right: calc(1.5rem + env(safe-area-inset-right, 0px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.article-reader-overlay .article-floating-controls {
+  animation: articleControlsEnter 180ms ease-out 280ms both;
+}
+
+.article-floating-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding-inline: 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card-bg) 78%, transparent);
+  color: var(--muted);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+  backdrop-filter: blur(14px);
+  font-family: var(--font-sans), sans-serif;
+  font-size: 0.75rem;
+  transition: color 160ms ease, background-color 160ms ease;
+  pointer-events: auto;
+}
+
+.article-floating-button:hover {
+  color: var(--foreground);
+}
+
+.article-floating-button > button {
+  color: inherit;
+}
+
+.article-floating-actions {
+  margin-right: 3.75rem;
+  pointer-events: auto;
+}
+
+@keyframes articleSurfaceEnter {
+  from { background-color: transparent; }
+  to { background-color: var(--background); }
+}
+
+/* Root transition fades smoothly to avoid jarring snaps. */
+::view-transition-old(root) {
+  animation: fadeOut 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: fadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  mix-blend-mode: normal;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Shared objects move between route snapshots; the feed itself remains alive. */
+::view-transition-group(.article-image-morph) {
+  z-index: 40;
+  overflow: clip;
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+}
+
+::view-transition-image-pair(.article-image-morph),
+::view-transition-old(.article-image-morph),
+::view-transition-new(.article-image-morph) {
+  overflow: clip;
+  border-radius: 0.75rem;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(.article-image-morph),
+::view-transition-new(.article-image-morph) {
+  height: 100%;
+  object-fit: cover;
+}
+
+::view-transition-group(.article-title-morph) {
+  z-index: 35;
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+}
+
+::view-transition-old(.article-title-morph),
+::view-transition-new(.article-title-morph) {
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(.article-copy-morph) {
+  z-index: 30;
+  overflow: clip;
+  transform-origin: top center;
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
+}
+
+::view-transition-old(.article-copy-morph),
+::view-transition-new(.article-copy-morph) {
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(.article-cue-morph) {
+  z-index: 32;
+  animation-duration: 280ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::view-transition-old(.article-skeleton-exit) {
+  animation: articleSkeletonExit 140ms ease-out both;
+}
+
+@keyframes articleControlsEnter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes articleParagraphReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 3px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes articleSkeletonExit {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+/* Without View Transitions, the preserved coordinates and in-place reveal
+   still provide continuity; only the snapshot morph is omitted. */
+@supports not (view-transition-name: none) {
+  .article-reader-overlay .article-reading-content {
+    animation: articleFallbackReveal 180ms ease-out both;
+  }
+}
+
+@keyframes articleFallbackReveal {
+  from { opacity: 0.92; }
+  to { opacity: 1; }
+}
+
+@keyframes articleSkeletonPulse {
+  0%, 100% { opacity: 0.58; }
+  50% { opacity: 0.92; }
+}
+
+.article-skeleton-piece {
+  background: var(--skeleton);
+  animation: articleSkeletonPulse 1.45s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feed-card-link,
+  .feed-read-more,
+  .article-continuity-copy,
+  .fade-overlay,
+  .article-floating-button {
+    transition: none;
+  }
+
+  .feed-card-link:active {
+    opacity: 1;
+  }
+
+  .article-reader-overlay,
+  .article-reader-overlay .article-floating-controls,
+  .article-reader-overlay .article-reading-content,
+  .article-continuity-copy[data-expanded="true"] .article-continuity-paragraph[data-reveal="true"],
+  .article-skeleton-piece {
+    animation: none;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}
+
+/* Dropdown Animations */
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-dropdown {
+  animation: dropdownFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Resets to prevent any layout jumping for heading titles */
+.feed-card-content h2,
+.article-reading-content h1 {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: none !important;
+}
